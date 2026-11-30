@@ -174,10 +174,13 @@ async function startTests() {
     );
 
     test(
-      "未提前建立第 7 項共視內容區",
-      root.querySelector(".co-view-content, [data-role='co-view-content'], [data-role='shared-content']") === null &&
+      "第 7 項共視內容區存在且由右側區自身持有，尚未預設具體展示內容",
+      !!root.querySelector('[data-role="co-view-content"]') &&
+        !!root.querySelector('slot[name="co-view-content"]') &&
+        root.querySelector('[data-role="co-view-content"]').contains(root.querySelector('slot[name="co-view-content"]')) &&
+        root.querySelector('[data-role="co-view-content-placeholder"]')?.textContent.trim() === "尚未建立" &&
         content?.querySelectorAll("iframe, canvas, object, embed").length === 0 &&
-        content?.querySelector('[data-role="basic-placeholder"]')?.textContent.trim() === "尚未建立"
+        container.shadowRoot.querySelector(".co-view-content, [data-role='co-view-content'], [data-role='co-view-content-placeholder']") === null
     );
 
     test(
