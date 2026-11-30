@@ -104,7 +104,9 @@ async function startTests() {
     const root = right.shadowRoot;
     const regionFrame = root?.querySelector(".region-frame");
     const regionContent = root?.querySelector('[data-role="region-content"]');
-    const placeholder = root?.querySelector('[data-role="basic-placeholder"]');
+    const coViewContent = root?.querySelector('[data-role="co-view-content"]');
+    const coViewSlot = coViewContent?.querySelector('slot[name="co-view-content"]');
+    const placeholder = coViewSlot?.querySelector('[data-role="co-view-content-placeholder"]');
     const label = root?.querySelector(".region-label");
     const toggle = root?.querySelector('[data-role="collapse-toggle"]');
     const initialWidths = [width(left), width(middle), width(right)];
@@ -114,7 +116,7 @@ async function startTests() {
       !!regionFrame &&
         !!root.querySelector(".region-header") &&
         root.querySelector(".region-toolbar") === null &&
-        regionFrame.dataset.rightRegionVersion === "basic-presentation-1" &&
+        regionFrame.dataset.rightRegionVersion === "common-toolbar-1" &&
         regionFrame.getAttribute("aria-label") === "右側區（共視區）" &&
         label?.textContent.trim() === "右側區（共視區）" &&
         width(right) > 0 &&
@@ -124,20 +126,22 @@ async function startTests() {
     test(
       "基本結構只有一個尚未建立提示，未預設內容分類",
       !!regionContent &&
+        !!coViewContent &&
+        !!coViewSlot &&
         !!placeholder &&
         placeholder.textContent.trim() === "尚未建立" &&
-        root.querySelectorAll(".placeholder").length === 1 &&
-        regionContent.querySelectorAll("slot").length === 1 &&
-        regionContent.querySelector("slot").name === "" &&
-        regionContent.textContent.trim() === "尚未建立" &&
+        coViewSlot.name === "co-view-content" &&
+        root.querySelectorAll("[data-role='co-view-content-placeholder']").length === 1 &&
         !root.querySelector("[data-category], [data-content-type], [data-role='content-category']")
     );
 
     test(
       "右側區自身持有呈現位置，容器不接管內部內容與操作",
       root.contains(regionContent) &&
-        regionContent.contains(placeholder) &&
-        container.shadowRoot.querySelector(".region-content, .placeholder, [data-role='basic-placeholder']") === null &&
+        regionContent.contains(coViewContent) &&
+        coViewContent.contains(coViewSlot) &&
+        coViewSlot.contains(placeholder) &&
+        container.shadowRoot.querySelector(".region-frame, .region-content, .co-view-content, [data-role='co-view-content-placeholder']") === null &&
         !/rightRegion\.shadowRoot|rightRegion\.textContent|rightRegion\.innerHTML/.test(
           (await (await fetch(new URL("../../src/components/layout-container.js", import.meta.url))).text())
         )
@@ -148,9 +152,13 @@ async function startTests() {
     )).text();
 
     test(
-      "未提前實作第 5～7 項、裝置適配或中間區跨區連接",
-      root.querySelector("select, [role='combobox'], [data-role*='dropdown'], [class*='dropdown'], .common-toolbar, .common-tools, .tool-list, [data-role*='common-tool'], [data-role='co-view-content'], .co-view-content") === null &&
-        root.querySelectorAll("button").length === 1 &&
+      "後續已建立結構仍由右側區自身持有，且未預設分類、工具項目或跨區連接",
+      !!root.querySelector('[data-role="dropdown-header"]') &&
+        !!root.querySelector('[data-role="common-toolbar"]') &&
+        !!coViewContent &&
+        root.querySelectorAll("button").length === 2 &&
+        root.querySelectorAll("[data-dropdown-option], [data-category], [data-content-type], [data-tool], [data-action]").length === 0 &&
+        container.shadowRoot.querySelector(".dropdown-header, .common-toolbar, .co-view-content, [data-role='dropdown-header'], [data-role='common-toolbar'], [data-role='co-view-content']") === null &&
         root.querySelector('[data-role="collapse-toggle"]') === toggle &&
         !/@media|matchMedia|innerWidth|mobile|tablet|deviceType/i.test(rightSource) &&
         !/zizai-middle-region|conversation|sendMessage|message-list|result-transfer|cross-region/i.test(rightSource)
