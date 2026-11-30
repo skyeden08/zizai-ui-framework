@@ -159,6 +159,8 @@ async function startTests() {
         root.querySelectorAll("button").length === 2 &&
         root.querySelectorAll("[data-dropdown-option], [data-category], [data-content-type], [data-tool], [data-action]").length === 0 &&
         container.shadowRoot.querySelector(".dropdown-header, .common-toolbar, .co-view-content, [data-role='dropdown-header'], [data-role='common-toolbar'], [data-role='co-view-content']") === null &&
+        !/@media|matchMedia|innerWidth|mobile|tablet|deviceType/i.test(rightSource) &&
+        !/zizai-middle-region|conversation|sendMessage|message-list|result-transfer|cross-region/i.test(rightSource) &&
         root.querySelector('[data-role="collapse-toggle"]') === toggle &&
         !/@media|matchMedia|innerWidth|mobile|tablet|deviceType/i.test(rightSource) &&
         !/zizai-middle-region|conversation|sendMessage|message-list|result-transfer|cross-region/i.test(rightSource)
