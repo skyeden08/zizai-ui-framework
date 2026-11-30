@@ -254,8 +254,8 @@ async function startTests() {
       `實際寬度：${initialWidths.map(value => value.toFixed(1)).join(" / ")}`
     );
 
-    render(failed === 0 ? "測試結束：尚待瀏覽器實測確認" : "測試結束：有項目未通過");
-    results.dataset.status = failed === 0 ? "ready-for-browser-test" : "failed";
+    render(failed === 0 ? "測試結束：全部通過" : "測試結束：有項目未通過");
+    results.dataset.status = failed === 0 ? "passed" : "failed";
   } catch (error) {
     const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     lines.push(`ERROR  ${message}`);
