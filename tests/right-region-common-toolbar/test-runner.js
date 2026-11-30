@@ -229,7 +229,7 @@ async function startTests() {
 
     fillRegion(left);
     fillRegion(middle, "conversation");
-    fillRegion(right);
+    fillRegion(right, "co-view-content");
     await frame();
 
     const leftContent = left.shadowRoot.querySelector(".region-content");
