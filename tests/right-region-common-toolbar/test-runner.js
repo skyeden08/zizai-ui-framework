@@ -157,12 +157,31 @@ async function startTests() {
     let dropdownOpened = false;
     let dropdownClosed = false;
     if (dropdownTrigger && dropdownMenu) {
+      const contentHeightBeforeDropdown = content?.clientHeight;
+      const contentScrollHeightBeforeDropdown = content?.scrollHeight;
       dropdownTrigger.click();
       dropdownOpened = dropdownTrigger.getAttribute("aria-expanded") === "true" &&
         dropdownMenu.hidden === false;
+      const contentHeightAfterDropdownOpen = content?.clientHeight;
+      const contentScrollHeightAfterDropdownOpen = content?.scrollHeight;
       dropdownTrigger.click();
       dropdownClosed = dropdownTrigger.getAttribute("aria-expanded") === "false" &&
         dropdownMenu.hidden === true;
+      const contentHeightAfterDropdownClose = content?.clientHeight;
+      const contentScrollHeightAfterDropdownClose = content?.scrollHeight;
+      lines.push(
+        "[診斷] 下拉選單操作前：content.clientHeight=" + contentHeightBeforeDropdown +
+        "；content.scrollHeight=" + contentScrollHeightBeforeDropdown
+      );
+      lines.push(
+        "[診斷] 下拉選單開啟後：content.clientHeight=" + contentHeightAfterDropdownOpen +
+        "；content.scrollHeight=" + contentScrollHeightAfterDropdownOpen
+      );
+      lines.push(
+        "[診斷] 下拉選單關閉後：content.clientHeight=" + contentHeightAfterDropdownClose +
+        "；content.scrollHeight=" + contentScrollHeightAfterDropdownClose
+      );
+      render();
     }
     test("既有下拉選單標頭仍可正常開合", dropdownOpened && dropdownClosed);
 
@@ -239,6 +258,20 @@ async function startTests() {
     middleContent.scrollTop = 0;
     content.scrollTop = Math.min(rightMaxScroll * 0.4, rightMaxScroll);
     await frame();
+
+    lines.push(
+      "[診斷] 捲動判定前：" +
+      "content===right.shadowRoot.querySelector(\".region-content\")：" +
+      (content === right.shadowRoot.querySelector(".region-content")) +
+      "；content.scrollHeight=" + content.scrollHeight +
+      "；content.clientHeight=" + content.clientHeight +
+      "；rightMaxScroll=" + rightMaxScroll +
+      "；content.scrollTop=" + content.scrollTop +
+      "；overflowY=" + getComputedStyle(content).overflowY +
+      "；leftContent.scrollTop=" + leftContent.scrollTop +
+      "；middleContent.scrollTop=" + middleContent.scrollTop
+    );
+    render();
 
     test(
       "右側區保有獨立垂直捲動，且左、中區捲動位置不受影響",
