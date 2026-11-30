@@ -111,7 +111,7 @@ async function startTests() {
     test(
       "下拉選單標頭位置存在，位於右側區基本標頭與內容結構之間",
       !!regionFrame && !!dropdownHeader && !!trigger && !!menu && !!content &&
-        regionFrame.dataset.rightRegionVersion === "dropdown-header-1" &&
+        regionFrame.dataset.rightRegionVersion === "common-toolbar-1" &&
         dropdownHeader.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING
     );
 
@@ -180,8 +180,13 @@ async function startTests() {
     test("選項及選取狀態由右側區自身保有，未建立全域資料或集中狀態", selectedLocally);
 
     test(
-      "未提前實作第 6、7 項、裝置適配或中間區跨區連接",
-      root.querySelector(".common-toolbar, .common-tools, .tool-list, [data-role*='common-tool'], [data-role='co-view-content'], .co-view-content") === null &&
+      "第 6、7 項結構存在且由右側區自身持有，未預設工具項目或建立跨區連接",
+      !!root.querySelector('[data-role="common-toolbar"]') &&
+        !!root.querySelector('[data-role="co-view-content"]') &&
+        root.querySelector('[data-role="common-toolbar"]').querySelectorAll("button, a, img, svg, input, select, [data-tool], [data-action]").length === 0 &&
+        root.querySelector('[data-role="common-toolbar"]').textContent.trim() === "尚未建立" &&
+        root.querySelector('[data-role="co-view-content"]').contains(root.querySelector('slot[name="co-view-content"]')) &&
+        container.shadowRoot.querySelector(".dropdown-header, .common-toolbar, .co-view-content, [data-role='dropdown-header'], [data-role='common-toolbar'], [data-role='co-view-content']") === null &&
         !/@media|matchMedia|innerWidth|mobile|tablet|deviceType/i.test(rightSource) &&
         !/zizai-middle-region|conversation|sendMessage|message-list|result-transfer|cross-region/i.test(rightSource) &&
         root.querySelectorAll("button").length === 2
