@@ -56,6 +56,10 @@ function hasPlaceholder(element, text = "尚未建立") {
   return shadowText(element).includes(text);
 }
 
+function hasTextIn(element, selector, text = "尚未建立") {
+  return Boolean(element?.shadowRoot?.querySelector(selector)?.textContent?.includes(text));
+}
+
 function addSingleFixtures() {
   for (const definition of definitions) {
     const card = document.createElement("section");
@@ -129,7 +133,9 @@ async function run() {
     Boolean(single.get("middle")?.shadowRoot?.querySelector('[data-role="conversation-position"]')) &&
     Boolean(single.get("middle")?.shadowRoot?.querySelector('[data-role="input-position"]')) &&
     shadowText(single.get("middle")).includes("對話呈現位置") &&
-    shadowText(single.get("middle")).includes("對話輸入位置"));
+    shadowText(single.get("middle")).includes("對話輸入位置") &&
+    hasTextIn(single.get("middle"), '[data-role="conversation-position"] slot') &&
+    hasTextIn(single.get("middle"), '[data-role="input-position"] slot'));
   record("單獨呈現｜右側區基本呈現與尚未建立提示存在",
     Boolean(single.get("right")?.shadowRoot?.querySelector('[aria-label="右側區（共視區）"]')) &&
     hasPlaceholder(single.get("right")));
@@ -137,7 +143,9 @@ async function run() {
     Boolean(single.get("right")?.shadowRoot?.querySelector('[data-role="dropdown-header"]')) &&
     Boolean(single.get("right")?.shadowRoot?.querySelector('[data-role="common-toolbar"]')) &&
     Boolean(single.get("right")?.shadowRoot?.querySelector('[data-role="co-view-content"]')) &&
-    hasPlaceholder(single.get("right")));
+    hasTextIn(single.get("right"), '[data-role="dropdown-menu"]') &&
+    hasTextIn(single.get("right"), '[data-role="common-toolbar-placeholder"]') &&
+    hasTextIn(single.get("right"), '[data-role="co-view-content-placeholder"]'));
 
   for (const id of ["top", "left", "middle", "right"]) {
     record(`單獨呈現｜${definitions.find((item) => item.id === id).label}獨立測試區可見`,
@@ -199,8 +207,11 @@ async function run() {
   record("組合呈現｜四區各自基本呈現及尚未建立提示仍存在",
     hasPlaceholder(combined.get("top"), "上方區內容尚未建立") &&
     hasPlaceholder(combined.get("left")) &&
-    hasPlaceholder(combined.get("middle")) &&
-    hasPlaceholder(combined.get("right")));
+    hasTextIn(combined.get("middle"), '[data-role="conversation-position"] slot') &&
+    hasTextIn(combined.get("middle"), '[data-role="input-position"] slot') &&
+    hasTextIn(combined.get("right"), '[data-role="dropdown-menu"]') &&
+    hasTextIn(combined.get("right"), '[data-role="common-toolbar-placeholder"]') &&
+    hasTextIn(combined.get("right"), '[data-role="co-view-content-placeholder"]'));
   record("組合呈現｜右側區三塊內容位置同時存在",
     Boolean(combined.get("right").shadowRoot.querySelector('[data-role="dropdown-header"]')) &&
     Boolean(combined.get("right").shadowRoot.querySelector('[data-role="common-toolbar"]')) &&
