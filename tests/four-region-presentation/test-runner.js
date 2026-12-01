@@ -75,6 +75,8 @@ function addSingleFixtures() {
 
 function addCombinedFixture() {
   const container = document.createElement("zizai-layout-container");
+  container.style.width = "100%";
+  container.style.height = "100%";
   combinedRoot.append(container);
   for (const definition of definitions) {
     const element = createRegion(definition);
