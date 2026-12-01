@@ -99,7 +99,8 @@ function visible(element) {
 
 function contentFor(id, element) {
   if (id === "left") return element.shadowRoot.querySelector("#left-region-content");
-  if (id === "middle" || id === "right") return element.shadowRoot.querySelector('[data-role="region-content"]');
+  if (id === "middle") return element.shadowRoot.querySelector("#region-content");
+  if (id === "right") return element.shadowRoot.querySelector('[data-role="region-content"]');
   return null;
 }
 
